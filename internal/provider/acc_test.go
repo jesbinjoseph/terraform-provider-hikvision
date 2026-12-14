@@ -1,7 +1,6 @@
 package provider
 
-// Acceptance tests against a real device. They are skipped unless TF_ACC=1
-// and HIKVISION_ENDPOINT / HIKVISION_PASSWORD point at a device you own:
+// Acceptance tests against a real device. They are skipped unless TF_ACC=1 and HIKVISION_ENDPOINT / HIKVISION_PASSWORD point at a device you own:
 //
 //	TF_ACC=1 HIKVISION_ENDPOINT=http://192.168.1.64 HIKVISION_PASSWORD=... make testacc
 //
@@ -41,8 +40,7 @@ data "hikvision_device_info" "this" {}
 	})
 }
 
-// Importing settings and planning with no configured attributes must be a
-// no-op: proves every modelled document parses on this device's firmware.
+// Importing settings and planning with no configured attributes must be a no-op: proves every modelled document parses on this device's firmware.
 func TestAccImportSettingsReadOnly(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },

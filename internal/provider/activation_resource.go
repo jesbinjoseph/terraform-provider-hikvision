@@ -12,12 +12,9 @@ import (
 	"github.com/jesbinjoseph/terraform-provider-hikvision/internal/isapi"
 )
 
-// activationResource activates a factory-state device with the provider's
-// password. On an activated device it only checks that the login works.
+// activationResource activates a factory-state device with the provider's password. On an activated device it only checks that the login works.
 //
-// Read removes it from state while the device is unactivated, so after a
-// factory reset the plan shows it (and everything that depends on it) as
-// "create", and apply activates first.
+// Read removes it from state while the device is unactivated, so after a factory reset the plan shows it (and everything that depends on it) as "create", and apply activates first.
 type activationResource struct{ client *isapi.Client }
 
 var (

@@ -169,8 +169,7 @@ func (r *settingResource) Delete(context.Context, resource.DeleteRequest, *resou
 	// State only: the device keeps the values.
 }
 
-// ImportState takes "<path>" or "<path>#<elem>,<elem>" to also record which
-// elements are managed (so the first plan shows real differences).
+// ImportState takes "<path>" or "<path>#<elem>,<elem>" to also record which elements are managed (so the first plan shows real differences).
 func (r *settingResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	p, elems, _ := strings.Cut(req.ID, "#")
 	vals := map[string]string{}

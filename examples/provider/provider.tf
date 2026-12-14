@@ -7,8 +7,7 @@ terraform {
   }
 }
 
-# Connection settings can also come from HIKVISION_ENDPOINT,
-# HIKVISION_USERNAME and HIKVISION_PASSWORD.
+# Or set HIKVISION_ENDPOINT, HIKVISION_USERNAME and HIKVISION_PASSWORD.
 provider "hikvision" {
   endpoint = "http://192.168.1.64" # the NVR on your LAN; ISAPI is not meant for the internet
   username = "admin"

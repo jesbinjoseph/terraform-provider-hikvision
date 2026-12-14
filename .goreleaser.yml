@@ -1,6 +1,4 @@
-# Release configuration in the layout the Terraform and OpenTofu registries
-# expect: zipped binaries per platform, a SHA256SUMS file signed with GPG, and
-# the registry manifest. Run by .github/workflows/release.yml on a v* tag.
+# Layout the Terraform and OpenTofu registries expect; run by .github/workflows/release.yml.
 version: 2
 
 before:

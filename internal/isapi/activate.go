@@ -14,9 +14,7 @@ import (
 	"github.com/beevik/etree"
 )
 
-// Activation of a factory-new (or factory-reset) device. None of these
-// endpoints need authentication. The handshake, as implemented by Hikvision's
-// web UI and SADP tool:
+// Activation of a factory-new (or factory-reset) device. None of these endpoints need authentication. The handshake, as implemented by Hikvision's web UI and SADP tool:
 //
 //  1. POST /ISAPI/Security/challenge with an RSA-1024 public modulus, encoded
 //     as base64(lowercase hex(modulus)); the exponent is implicitly 65537.
@@ -44,8 +42,7 @@ func (c *Client) ActivationStatus(ctx context.Context) (bool, error) {
 	return v == "true", nil
 }
 
-// Activate sets the admin password on an unactivated device to the client's
-// configured password.
+// Activate sets the admin password on an unactivated device to the client's configured password.
 func (c *Client) Activate(ctx context.Context) error {
 	if len(c.password) < 8 || len(c.password) > 16 {
 		return fmt.Errorf("activation password must be 8-16 characters (Hikvision limit), got %d", len(c.password))
@@ -108,8 +105,7 @@ func decodeChallenge(s string) ([]byte, error) {
 	return nil, fmt.Errorf("challenge: key is neither base64(hex) nor hex")
 }
 
-// EncryptActivationPassword builds the <password> value for /ISAPI/System/activate.
-// Exported for tests (a fake device decrypts it with the same scheme).
+// EncryptActivationPassword builds the <password> value for /ISAPI/System/activate. Exported for tests (a fake device decrypts it with the same scheme).
 func EncryptActivationPassword(aesKey []byte, randomHex, password string) (string, error) {
 	block, err := aes.NewCipher(aesKey)
 	if err != nil {

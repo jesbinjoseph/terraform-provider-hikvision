@@ -7,10 +7,7 @@ import (
 	"github.com/beevik/etree"
 )
 
-// Paths are slash-separated element names relative to a document's root
-// element, e.g. "serverAddress/hostName". Namespaces are ignored: ISAPI
-// documents use a default xmlns that differs between endpoints (hikvision.com
-// vs isapi.org), and element names are unique enough without it.
+// Paths are slash-separated element names relative to a document's root element, e.g. "serverAddress/hostName". Namespaces are ignored: ISAPI documents use a default xmlns that differs between endpoints (hikvision.com vs isapi.org), and element names are unique enough without it.
 
 // Find returns every element matching path below root.
 func Find(root *etree.Element, path string) []*etree.Element {
@@ -41,8 +38,7 @@ func Text(root *etree.Element, path string) (string, bool) {
 	return strings.TrimSpace(els[0].Text()), true
 }
 
-// TextAll returns the common text of every element matching path. If they
-// disagree it returns them joined with "|", so a plan shows the difference.
+// TextAll returns the common text of every element matching path. If they disagree it returns them joined with "|", so a plan shows the difference.
 func TextAll(root *etree.Element, path string) (string, bool) {
 	els := Find(root, path)
 	if len(els) == 0 {
@@ -59,8 +55,7 @@ func TextAll(root *etree.Element, path string) (string, bool) {
 	return strings.Join(seen, "|"), true
 }
 
-// Ensure returns the first element matching path, creating any missing
-// elements along the way.
+// Ensure returns the first element matching path, creating any missing elements along the way.
 func Ensure(root *etree.Element, path string) *etree.Element {
 	cur := root
 	for _, seg := range strings.Split(strings.Trim(path, "/"), "/") {
@@ -84,9 +79,7 @@ func SetText(root *etree.Element, path, value string) {
 	Ensure(root, path).SetText(value)
 }
 
-// SetTextAll sets the text of every element matching path. It fails if none
-// match: "all" paths address repeated blocks that must already exist (for
-// example the seven day-long blocks of a recording schedule).
+// SetTextAll sets the text of every element matching path. It fails if none match: "all" paths address repeated blocks that must already exist (for example the seven day-long blocks of a recording schedule).
 func SetTextAll(root *etree.Element, path, value string) error {
 	els := Find(root, path)
 	if len(els) == 0 {

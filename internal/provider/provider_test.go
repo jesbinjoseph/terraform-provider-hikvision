@@ -1,8 +1,6 @@
 package provider
 
-// Lifecycle tests against an in-memory fake NVR, driven by the real
-// OpenTofu/Terraform binary through terraform-plugin-testing. Run with
-// `make -C nvr test` (it sets TF_ACC_TERRAFORM_PATH to tofu).
+// Lifecycle tests against an in-memory fake NVR, driven by the real OpenTofu/Terraform binary through terraform-plugin-testing. Run with `make -C nvr test` (it sets TF_ACC_TERRAFORM_PATH to tofu).
 
 import (
 	"crypto/aes"
@@ -50,8 +48,7 @@ var seed = map[string]string{
 
 const camList = "/ISAPI/ContentMgmt/InputProxy/channels"
 
-// fakeNVR stores documents and camera channels. Like the real device it never
-// returns camera passwords.
+// fakeNVR stores documents and camera channels. Like the real device it never returns camera passwords.
 type fakeNVR struct {
 	mu              sync.Mutex
 	docs            map[string]string
@@ -60,14 +57,12 @@ type fakeNVR struct {
 	rejectPutCreate bool // behave like firmware that only creates channels via POST
 	puts            int
 
-	// Activation (unauthenticated handshake). While !activated, every other
-	// request gets 403, like the real device.
+	// Activation (unauthenticated handshake). While !activated, every other request gets 403, like the real device.
 	activated   bool
 	adminPass   string // password set by activation
 	challengeHx string // random key handed out by the last challenge (hex)
 
-	// pendingNames models the real NVR applying a POSTed camera's name a
-	// moment after the create: until then GET shows "IPCamera 0N".
+	// pendingNames models the real NVR applying a POSTed camera's name a moment after the create: until then GET shows "IPCamera 0N".
 	pendingNames map[string]pendingName
 }
 
@@ -90,8 +85,7 @@ func (f *fakeNVR) fullReset() {
 	f.mu.Unlock()
 }
 
-// serveActivation implements the device side of the handshake, written from
-// the protocol description independently of the client code.
+// serveActivation implements the device side of the handshake, written from the protocol description independently of the client code.
 func (f *fakeNVR) serveActivation(w http.ResponseWriter, r *http.Request, body []byte) bool {
 	text := func(tag string) string {
 		d := etree.NewDocument()
@@ -235,8 +229,7 @@ func (f *fakeNVR) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(`</InputProxyChannelList>`)
 		fmt.Fprint(w, b.String())
 	case p == camList && r.Method == http.MethodPost:
-		// Like the DS-7608NI-K1: the requested id is ignored, the camera goes
-		// into the lowest free slot, and the name appears a moment later.
+		// Like the DS-7608NI-K1: the requested id is ignored, the camera goes into the lowest free slot, and the name appears a moment later.
 		n := 1
 		for f.cams[strconv.Itoa(n)] != nil {
 			n++
@@ -551,8 +544,7 @@ func TestActivationPasswordLength(t *testing.T) {
 	}
 }
 
-// Like the real NVR: no PUT-create, POST takes the lowest free slot, names are
-// applied late. Five cameras created in one apply must land in their slots.
+// Like the real NVR: no PUT-create, POST takes the lowest free slot, names are applied late. Five cameras created in one apply must land in their slots.
 func TestParallelCameraCreateOnPostOnlyFirmware(t *testing.T) {
 	f := newFakeNVR()
 	f.rejectPutCreate = true
@@ -596,8 +588,7 @@ resource "hikvision_ip_camera" "c" {
 	})
 }
 
-// A gap in the channel numbers cannot be created on POST-only firmware: fail
-// clearly instead of putting the camera in the wrong slot.
+// A gap in the channel numbers cannot be created on POST-only firmware: fail clearly instead of putting the camera in the wrong slot.
 func TestCameraGapFailsClearly(t *testing.T) {
 	f := newFakeNVR()
 	f.rejectPutCreate = true

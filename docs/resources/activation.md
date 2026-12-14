@@ -13,9 +13,7 @@ Activates the device (sets the admin password) with the provider's password if i
 ## Example Usage
 
 ```terraform
-# Activates a factory-new or factory-reset device with the provider's password,
-# or verifies the login on an activated one. Make other resources depend on it
-# so that a single apply can recover a reset device.
+# Make other resources depend on it so one apply recovers a factory-reset device.
 resource "hikvision_activation" "this" {}
 ```
 

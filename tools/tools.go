@@ -1,7 +1,6 @@
 //go:build generate
 
-// Package tools pins the documentation generator and wires it to
-// `go generate` (run via `make generate`).
+// Package tools pins the documentation generator and wires it to `go generate` (run via `make generate`).
 package tools
 
 import (

@@ -1,10 +1,4 @@
-# Builds, signs and publishes a release when a v* tag is pushed. The
-# Terraform and OpenTofu registries pick releases up from GitHub.
-#
-# Repository secrets needed:
-#   GPG_PRIVATE_KEY  ASCII-armored private key (its public key is registered
-#                    with the registries)
-#   PASSPHRASE       passphrase of that key
+# Signed release on a v* tag. Needs secrets GPG_PRIVATE_KEY (its public key registered with the registries) and PASSPHRASE.
 name: Release
 
 on:

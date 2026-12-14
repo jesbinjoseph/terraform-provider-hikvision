@@ -1,5 +1,4 @@
-// Package provider implements an OpenTofu/Terraform provider for Hikvision
-// NVRs over ISAPI.
+// Package provider implements an OpenTofu/Terraform provider for Hikvision NVRs over ISAPI.
 package provider
 
 import (

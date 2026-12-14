@@ -1,12 +1,10 @@
 # Contributing
 
-Thanks for helping! Bug reports, device-support reports and pull requests are
-all welcome.
+Thanks for helping! Bug reports, device-support reports and pull requests are all welcome.
 
 ## Development setup
 
-Requirements: Go (see `go.mod`), Terraform >= 1.5 or OpenTofu >= 1.6, and
-optionally [golangci-lint](https://golangci-lint.run/).
+Requirements: Go (see `go.mod`), Terraform >= 1.5 or OpenTofu >= 1.6, and optionally [golangci-lint](https://golangci-lint.run/).
 
 ```bash
 make build      # compile
@@ -15,8 +13,7 @@ make lint
 make generate   # regenerate docs/ after schema or example changes
 ```
 
-To try a local build in a configuration, install it and add a dev override to
-your CLI config (`~/.terraformrc`, or a file named by `TF_CLI_CONFIG_FILE`):
+To try a local build in a configuration, install it and add a dev override to your CLI config (`~/.terraformrc`, or a file named by `TF_CLI_CONFIG_FILE`):
 
 ```hcl
 provider_installation {
@@ -40,19 +37,11 @@ provider_installation {
 
 ## Adding a setting
 
-Most settings are a new entry in `docSpecs()` (`specs.go`): the document URL
-and, per attribute, the element path relative to the root element. Get the
-document from a device first (`curl --digest -u admin:... http://<nvr>/ISAPI/...`),
-redact secrets and serial numbers, and add it to the fake NVR's `seed` so the
-lifecycle tests cover it. Run `make generate` and commit the docs.
+Most settings are a new entry in `docSpecs()` (`specs.go`): the document URL and, per attribute, the element path relative to the root element. Get the document from a device first (`curl --digest -u admin:... http://<nvr>/ISAPI/...`), redact secrets and serial numbers, and add it to the fake NVR's `seed` so the lifecycle tests cover it. Run `make generate` and commit the docs.
 
 ## Reporting device support
 
-If you run the provider against a model or firmware not listed in
-[docs/guides/supported-devices.md](docs/guides/supported-devices.md), please
-open a "Device support report" issue with the model, firmware, and which
-resources worked. Redact serial numbers, passwords and verification codes from
-any XML you paste.
+If you run the provider against a model or firmware not listed in [docs/guides/supported-devices.md](docs/guides/supported-devices.md), please open a "Device support report" issue with the model, firmware, and which resources worked. Redact serial numbers, passwords and verification codes from any XML you paste.
 
 ## Pull requests
 

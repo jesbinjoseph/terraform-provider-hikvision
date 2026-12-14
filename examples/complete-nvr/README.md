@@ -1,8 +1,6 @@
 # Complete NVR
 
-A full, recoverable configuration for an NVR with IP cameras: activation,
-cameras, encoding, continuous recording, motion and exception linkage, NTP and
-hardening. One `apply` restores all of it after a factory reset.
+A full, recoverable configuration for an NVR with IP cameras: activation, cameras, encoding, continuous recording, motion and exception linkage, NTP and hardening. One `apply` restores all of it after a factory reset.
 
 | File | Contents |
 |---|---|
@@ -24,10 +22,6 @@ terraform plan      # read-only: shows what differs on the NVR
 terraform apply
 ```
 
-To adopt an NVR that is already configured, import first so the first plan is
-a real diff (see each resource's import section in the docs), or simply apply:
-creates are read-modify-write, and existing camera channels are adopted.
+To adopt an NVR that is already configured, import first so the first plan is a real diff (see each resource's import section in the docs), or simply apply: creates are read-modify-write, and existing camera channels are adopted.
 
-Keep camera channel numbers contiguous (1, 2, 3, ...): some firmware only
-creates cameras into the lowest free slot, so a gap cannot be restored after a
-reset.
+Keep camera channel numbers contiguous (1, 2, 3, ...): some firmware only creates cameras into the lowest free slot, so a gap cannot be restored after a reset.

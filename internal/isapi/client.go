@@ -1,8 +1,6 @@
-// Package isapi is a minimal client for Hikvision's ISAPI (XML over HTTP with
-// digest authentication), as spoken by NVRs and IP cameras.
+// Package isapi is a minimal client for Hikvision's ISAPI (XML over HTTP with digest authentication), as spoken by NVRs and IP cameras.
 //
-// Every request is serialised through one mutex: NVRs are small embedded
-// boxes, and OpenTofu would otherwise send up to ten requests in parallel.
+// Every request is serialised through one mutex: NVRs are small embedded boxes, and OpenTofu would otherwise send up to ten requests in parallel.
 package isapi
 
 import (
@@ -31,10 +29,7 @@ type Client struct {
 	userAgent string
 	http      *http.Client
 	mu        sync.Mutex
-	// authFailed is set after a login is rejected by an activated device.
-	// Every later request fails fast: Hikvision locks the account (and the
-	// client IP) after a handful of failures, and a plan would otherwise send
-	// one failing request per resource.
+	// authFailed is set after a login is rejected by an activated device. Every later request fails fast: Hikvision locks the account (and the client IP) after a handful of failures, and a plan would otherwise send one failing request per resource.
 	authFailed atomic.Bool
 }
 
@@ -122,16 +117,13 @@ type Result struct {
 	ID             string // set by some POSTs that create an object
 }
 
-// Read retries: NVRs drop connections when busy or rebooting. Only GETs are
-// retried, only on transport errors (never on an HTTP status), so writes are
-// never repeated and a rejected login is never re-sent.
+// Read retries: NVRs drop connections when busy or rebooting. Only GETs are retried, only on transport errors (never on an HTTP status), so writes are never repeated and a rejected login is never re-sent.
 var (
 	getAttempts = 3
 	retryDelay  = time.Second
 )
 
-// send performs one request under the device mutex, retrying GETs on
-// transport errors.
+// send performs one request under the device mutex, retrying GETs on transport errors.
 func (c *Client) send(ctx context.Context, method, path string, body []byte) (int, []byte, error) {
 	attempts := 1
 	if method == http.MethodGet {
@@ -185,8 +177,7 @@ func (c *Client) sendOnce(ctx context.Context, method, path string, body []byte)
 	return resp.StatusCode, b, nil
 }
 
-// doRaw sends a request without the authentication bookkeeping; used for the
-// unauthenticated activation endpoints. Non-2xx answers become an *Error.
+// doRaw sends a request without the authentication bookkeeping; used for the unauthenticated activation endpoints. Non-2xx answers become an *Error.
 func (c *Client) doRaw(ctx context.Context, method, path string, body []byte) (int, []byte, error) {
 	code, b, err := c.send(ctx, method, path, body)
 	if err != nil {
@@ -198,9 +189,7 @@ func (c *Client) doRaw(ctx context.Context, method, path string, body []byte) (i
 	return code, b, nil
 }
 
-// do sends an authenticated request. A 401/403 is classified: an unactivated
-// device answers everything with 403, which is reported as NotActivated; a
-// 401 from an activated device is a real login failure and trips authFailed.
+// do sends an authenticated request. A 401/403 is classified: an unactivated device answers everything with 403, which is reported as NotActivated; a 401 from an activated device is a real login failure and trips authFailed.
 func (c *Client) do(ctx context.Context, method, path string, body []byte) (int, []byte, error) {
 	if c.authFailed.Load() {
 		return 0, nil, fmt.Errorf("%s %s: %w", method, path, ErrAuth)
@@ -222,8 +211,7 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte) (int,
 			c.authFailed.Store(true)
 			return code, b, fmt.Errorf("%s %s: %w", method, path, ErrAuth)
 		}
-		// 403 on an activated device: a real "forbidden" (e.g. an unsupported
-		// operation); report it as is.
+		// 403 on an activated device: a real "forbidden" (e.g. an unsupported operation); report it as is.
 	}
 	return code, b, e
 }

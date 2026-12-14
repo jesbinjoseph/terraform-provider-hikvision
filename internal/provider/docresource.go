@@ -31,10 +31,7 @@ import (
 
 // A docResource manages selected elements of one ISAPI XML document.
 //
-// Writes are read-modify-write: GET the document, change only the elements
-// that are set in the configuration, PUT it back. Elements the provider does
-// not model survive untouched, which is what keeps this workable across
-// firmware versions.
+// Writes are read-modify-write: GET the document, change only the elements that are set in the configuration, PUT it back. Elements the provider does not model survive untouched, which is what keeps this workable across firmware versions.
 //
 // Attribute semantics:
 //   - Set in config: managed. Drift on the device shows up in the plan.
@@ -63,15 +60,12 @@ type field struct {
 	sensitive  bool
 	writeOnly  bool
 	readOnly   bool
-	// Custom codecs for values that are not a single element's text.
-	// Values are string, int64, bool, []string or []int64 by kind.
+	// Custom codecs for values that are not a single element's text. Values are string, int64, bool, []string or []int64 by kind.
 	get func(root *etree.Element) (any, bool, error)
 	set func(root *etree.Element, v any) error
 }
 
-// collSpec marks a document as an object that can be created and deleted
-// (e.g. a camera channel). Without it the document always exists and the
-// resource only adjusts it.
+// collSpec marks a document as an object that can be created and deleted (e.g. a camera channel). Without it the document always exists and the resource only adjusts it.
 type collSpec struct {
 	listURL  string                  // GET returns all objects
 	itemTag  string                  // element name of one object in the list
@@ -371,8 +365,7 @@ func (r *docResource) refresh(ctx context.Context, key string, st *tfsdk.State) 
 	var diags diag.Diagnostics
 	root, exists, err := r.fetch(ctx, key)
 	if isapi.IsNotActivated(err) {
-		// Factory state: nothing is configured. Treat as gone, so the plan
-		// shows a create that runs after hikvision_activation.
+		// Factory state: nothing is configured. Treat as gone, so the plan shows a create that runs after hikvision_activation.
 		return false, diags
 	}
 	if err != nil {
@@ -417,8 +410,7 @@ func (r *docResource) applyPlan(ctx context.Context, plan attrGetter, root *etre
 	return diags
 }
 
-// putIfChanged applies the plan to a fetched document and PUTs it only if
-// something changed, so a no-op apply does not make the NVR reconnect cameras.
+// putIfChanged applies the plan to a fetched document and PUTs it only if something changed, so a no-op apply does not make the NVR reconnect cameras.
 func (r *docResource) putIfChanged(ctx context.Context, key string, plan attrGetter, diags *diag.Diagnostics) {
 	doc, err := r.client.Get(ctx, r.spec.url(key))
 	if err != nil {
@@ -443,8 +435,7 @@ func (r *docResource) putIfChanged(ctx context.Context, key string, plan attrGet
 	warnReboot(diags, res, r.spec.typeName)
 }
 
-// hasWriteOnly reports whether the plan sets a write-only field, which the
-// before/after comparison cannot see (the GET never contains it).
+// hasWriteOnly reports whether the plan sets a write-only field, which the before/after comparison cannot see (the GET never contains it).
 func (r *docResource) hasWriteOnly(ctx context.Context, plan attrGetter) bool {
 	for _, f := range r.spec.fields {
 		if f.writeOnly {
@@ -480,9 +471,7 @@ func (r *docResource) create(ctx context.Context, key string, plan attrGetter, d
 	if diags.HasError() {
 		return
 	}
-	// Some firmwares create with PUT on the object's URL. Others (including
-	// the DS-7608NI-K1 on V4.72) refuse that and only accept POST on the list,
-	// which ignores the requested id and takes the lowest free slot.
+	// Some firmwares create with PUT on the object's URL. Others (including the DS-7608NI-K1 on V4.72) refuse that and only accept POST on the list, which ignores the requested id and takes the lowest free slot.
 	res, putErr := r.client.Put(ctx, r.spec.url(key), doc)
 	if putErr == nil {
 		warnReboot(diags, res, r.spec.typeName)
@@ -499,14 +488,10 @@ func (r *docResource) create(ctx context.Context, key string, plan attrGetter, d
 	r.waitApplied(ctx, key, plan)
 }
 
-// collCreateMu serialises object creation across all resources of the
-// provider, so POSTs (which take the lowest free slot) cannot race.
+// collCreateMu serialises object creation across all resources of the provider, so POSTs (which take the lowest free slot) cannot race.
 var collCreateMu sync.Mutex
 
-// postIntoSlot creates the object with POST once the device's lowest free
-// slot is the wanted one. While a lower slot is free it waits: another
-// resource in the same apply is usually about to fill it. Returns adopted=true
-// if the slot got filled meanwhile (then the caller updates it instead).
+// postIntoSlot creates the object with POST once the device's lowest free slot is the wanted one. While a lower slot is free it waits: another resource in the same apply is usually about to fill it. Returns adopted=true if the slot got filled meanwhile (then the caller updates it instead).
 func (r *docResource) postIntoSlot(ctx context.Context, key string, doc *etree.Document,
 	putErr error, diags *diag.Diagnostics) (adopted bool) {
 	want, err := strconv.Atoi(key)
@@ -588,9 +573,7 @@ func (r *docResource) lowestFreeSlot(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-// waitApplied polls until the device reports the configured values: this NVR
-// applies a new camera's name a moment after acknowledging the create, and
-// reading too early makes OpenTofu report an inconsistent result.
+// waitApplied polls until the device reports the configured values: this NVR applies a new camera's name a moment after acknowledging the create, and reading too early makes OpenTofu report an inconsistent result.
 func (r *docResource) waitApplied(ctx context.Context, key string, plan attrGetter) {
 	deadline := time.Now().Add(applyWait)
 	for {
@@ -700,8 +683,7 @@ func (r *docResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 	}
 }
 
-// ImportState takes the key (e.g. a channel number) or, for singletons, any
-// string such as the type name.
+// ImportState takes the key (e.g. a channel number) or, for singletons, any string such as the type name.
 func (r *docResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	key := strings.TrimSpace(req.ID)
 	switch {

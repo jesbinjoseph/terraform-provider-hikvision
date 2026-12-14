@@ -1,5 +1,4 @@
-# Escape hatch for settings without a typed resource: GET the document,
-# set the listed elements (paths relative to the root element), PUT it back.
+# Element paths are relative to the document's root element.
 resource "hikvision_isapi_setting" "ssh" {
   path   = "/ISAPI/System/Network/ssh"
   values = { enabled = "false" }

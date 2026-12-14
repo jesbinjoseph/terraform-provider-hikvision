@@ -1,5 +1,4 @@
-// Command terraform-provider-hikvision is a Terraform / OpenTofu provider that
-// manages Hikvision NVRs over ISAPI.
+// Command terraform-provider-hikvision is a Terraform / OpenTofu provider that manages Hikvision NVRs over ISAPI.
 package main
 
 import (

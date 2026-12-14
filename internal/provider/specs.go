@@ -10,10 +10,7 @@ import (
 	"github.com/jesbinjoseph/terraform-provider-hikvision/internal/isapi"
 )
 
-// docSpecs lists the typed resources. Each is a thin mapping from attribute
-// names to ISAPI element paths, verified against a DS-7608NI-K1 on firmware
-// V4.72.107 (build 220914). Anything not modelled here can be managed with
-// hikvision_isapi_setting.
+// docSpecs lists the typed resources. Each is a thin mapping from attribute names to ISAPI element paths, verified against a DS-7608NI-K1 on firmware V4.72.107 (build 220914). Anything not modelled here can be managed with hikvision_isapi_setting.
 func docSpecs() []docSpec {
 	return []docSpec{
 		{
@@ -162,8 +159,7 @@ func cameraTemplate(key string) string {
 </InputProxyChannel>`
 }
 
-// Event trigger linkage: EventTriggerNotificationList holds one
-// EventTriggerNotification per action; recording entries carry the channel:
+// Event trigger linkage: EventTriggerNotificationList holds one EventTriggerNotification per action; recording entries carry the channel:
 //
 //	<EventTriggerNotification><id>beep</id><notificationMethod>beep</notificationMethod></EventTriggerNotification>
 //	<EventTriggerNotification><id>record-1</id><notificationMethod>record</notificationMethod><dynVideoInputID>1</dynVideoInputID></EventTriggerNotification>
@@ -200,8 +196,7 @@ func getRecordChannels(root *etree.Element) (any, bool, error) {
 	return out, true, nil
 }
 
-// replaceNotifications removes the entries for which drop returns true and
-// appends the given new entries.
+// replaceNotifications removes the entries for which drop returns true and appends the given new entries.
 func replaceNotifications(root *etree.Element, drop func(method string) bool, add func(list *etree.Element)) {
 	list := isapi.Ensure(root, "EventTriggerNotificationList")
 	for _, n := range list.SelectElements("EventTriggerNotification") {
