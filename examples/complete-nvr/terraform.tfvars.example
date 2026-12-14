@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (never commit it) or use TF_VAR_* environment
+# variables or a secrets manager.
+nvr_endpoint                  = "http://192.168.1.64"
+nvr_password                  = "change-me-8-16"
+camera_password               = "change-me-8-16"
+hik_connect_verification_code = "ABCDEF"

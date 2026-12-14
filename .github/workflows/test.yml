@@ -1,0 +1,82 @@
+name: Tests
+
+on:
+  pull_request:
+    paths-ignore: ["README.md", "CHANGELOG.md"]
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "CHANGELOG.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go mod download
+      - run: go build -v ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: make generate
+      - name: Docs are up to date
+        run: git diff --compact-summary --exit-code -- docs/ || (echo; echo "Run 'make generate' and commit the result."; exit 1)
+
+  test:
+    name: Lifecycle tests (${{ matrix.cli }} ${{ matrix.version }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cli: terraform, version: "1.5.*" }
+          - { cli: terraform, version: "1.12.*" }
+          - { cli: opentofu, version: "1.8.*" }
+          - { cli: opentofu, version: "1.10.*" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - if: matrix.cli == 'terraform'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ matrix.version }}
+          terraform_wrapper: false
+      - if: matrix.cli == 'opentofu'
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ matrix.version }}
+          tofu_wrapper: false
+      - name: Select CLI
+        run: |
+          if [ "${{ matrix.cli }}" = opentofu ]; then
+            echo "TF_ACC_TERRAFORM_PATH=$(command -v tofu)" >> "$GITHUB_ENV"
+            echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
+          else
+            echo "TF_ACC_TERRAFORM_PATH=$(command -v terraform)" >> "$GITHUB_ENV"
+          fi
+      - run: go test -v -count=1 -timeout=10m ./...

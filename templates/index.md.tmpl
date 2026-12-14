@@ -1,0 +1,45 @@
+---
+page_title: "Provider: Hikvision"
+description: |-
+  Manage Hikvision NVRs (cameras, recording, events, time, network, platform access) over ISAPI with Terraform or OpenTofu.
+---
+
+# Hikvision Provider
+
+Manage the configuration of Hikvision network video recorders (NVRs) as code,
+over ISAPI, the HTTP/XML API built into Hikvision devices. Declare the cameras,
+encoding, recording schedules, event actions, time and network settings, and
+`apply` them; drift made in the web UI or the mobile app shows up in `plan`.
+
+The main use case is **recovery**: NVRs lose their configuration on a factory
+reset (or a corrupted config after a power cut). With this provider a single
+`apply` activates the device and restores everything. See the
+[factory-reset recovery guide](guides/factory-reset-recovery.md).
+
+Verified devices and firmware are listed in
+[Supported devices](guides/supported-devices.md).
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+## How it works
+
+* Every resource maps to one ISAPI XML document. Writes are read-modify-write:
+  the provider GETs the document, changes only the elements set in your
+  configuration and PUTs it back, so firmware-specific fields survive.
+* Attributes you set are enforced; attributes you leave out are only recorded.
+* If the document already matches, nothing is written.
+* Settings documents always exist on the device, so destroying those resources
+  only removes them from state. Cameras are really deleted.
+* Requests are serialised (NVRs are small embedded devices). After one rejected
+  login the provider stops sending credentials, so a wrong password cannot lock
+  the account.
+
+## Security
+
+ISAPI is a LAN management interface: keep devices off the internet and run
+Terraform/OpenTofu from the same network or a VPN. Passwords are sensitive in
+plans but stored in state; use an encrypted backend.
+
+{{ .SchemaMarkdown | trimspace }}

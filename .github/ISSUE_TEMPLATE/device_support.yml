@@ -1,0 +1,31 @@
+name: Device support report
+description: Tell us how the provider behaves on your model / firmware.
+labels: [device-support]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Model and firmware
+      placeholder: "DS-7616NI-K2, V4.62.210"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall result
+      options: ["Everything I tried works", "Partly works", "Does not work"]
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Resources tried and results
+      description: Which resources planned/applied cleanly, which failed (with the error).
+    validations:
+      required: true
+  - type: checkboxes
+    id: reset
+    attributes:
+      label: Factory-reset recovery
+      options:
+        - label: I tested activation + full restore after a factory reset
