@@ -182,6 +182,8 @@ func notFound(w http.ResponseWriter) {
 	fmt.Fprint(w, `<ResponseStatus><statusCode>4</statusCode><statusString>Invalid Operation</statusString><subStatusCode>notSupport</subStatusCode></ResponseStatus>`)
 }
 
+var chanDoc = regexp.MustCompile(`^/ISAPI/(?:(?:Streaming/channels|ContentMgmt/record/tracks)/(\d+)\d\d|Event/triggers/(?:VMD|videoloss)-(\d+))$`)
+
 func (f *fakeNVR) storeCam(id string, body []byte) error {
 	d := etree.NewDocument()
 	if err := d.ReadFromBytes(body); err != nil {
@@ -274,6 +276,16 @@ func (f *fakeNVR) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			ok(w, "")
 		}
 	default:
+		// Like the DS-7608NI-K1: while a channel has no camera, its streams answer 403 notSupport and its tracks and triggers 403 invalidOperation.
+		if m := chanDoc.FindStringSubmatch(p); m != nil && f.cams[m[1]+m[2]] == nil {
+			sub := "invalidOperation"
+			if strings.HasPrefix(p, "/ISAPI/Streaming/") {
+				sub = "notSupport"
+			}
+			w.WriteHeader(http.StatusForbidden)
+			fmt.Fprintf(w, `<ResponseStatus><statusCode>4</statusCode><statusString>Invalid Operation</statusString><subStatusCode>%s</subStatusCode></ResponseStatus>`, sub)
+			return
+		}
 		doc, exists := f.docs[p]
 		if !exists {
 			notFound(w)
@@ -321,12 +333,15 @@ resource "hikvision_event_trigger" "vmd1" {
   trigger_id           = "VMD-1"
   notification_methods = ["beep"]
   record_channels      = [1]
+  depends_on           = [hikvision_ip_camera.d1]
 }
 
 resource "hikvision_record_schedule" "c1" {
   channel = 1
   enabled = true
   mode    = "CMR"
+
+  depends_on = [hikvision_ip_camera.d1]
 }
 
 resource "hikvision_isapi_setting" "ssh" {
@@ -393,7 +408,7 @@ func TestLifecycle(t *testing.T) {
 				PlanOnly:           true,
 				ExpectNonEmptyPlan: true,
 			},
-			{ // 4. factory reset, on firmware that only creates channels via POST: apply restores everything
+			{ // 4. reset (cameras gone, so their channel documents answer Invalid Operation), on firmware that only creates channels via POST: apply restores everything
 				PreConfig: func() {
 					f.factoryReset()
 					f.mu.Lock()
@@ -445,6 +460,8 @@ func TestNoopApplyDoesNotWrite(t *testing.T) {
 
 func TestRecordInNotificationMethodsIsRejected(t *testing.T) {
 	f := newFakeNVR()
+	f.cams["1"] = etree.NewDocument()
+	_ = f.cams["1"].ReadFromString(`<InputProxyChannel><id>1</id><name>c</name></InputProxyChannel>`) // channel 1 exists
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	resource.UnitTest(t, resource.TestCase{

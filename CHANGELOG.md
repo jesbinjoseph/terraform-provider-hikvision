@@ -19,6 +19,10 @@ FEATURES:
 * **New Resource:** `hikvision_isapi_setting` - generic read-modify-write of any ISAPI document.
 * **New Data Source:** `hikvision_device_info` - model, serial and firmware.
 
+BUG FIXES:
+
+* Per-channel resources (`hikvision_stream`, `hikvision_record_schedule`, channel `hikvision_event_trigger`s) whose channel is gone, e.g. after "restore defaults", now plan a create instead of failing the refresh with ISAPI status 4 (`notSupport` / `invalidOperation`).
+
 NOTES:
 
 * Verified end to end, including a factory-reset recovery, on a DS-7608NI-K1 (firmware V4.72.107 build 220914). See [docs/guides/supported-devices.md](docs/guides/supported-devices.md).

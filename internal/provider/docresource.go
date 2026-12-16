@@ -336,7 +336,7 @@ func (r *docResource) idFor(key string) string {
 	return key
 }
 
-// fetch returns the object's element; exists=false if a collection object is absent.
+// fetch returns the object's element; exists=false if a collection object or a channel is absent.
 func (r *docResource) fetch(ctx context.Context, key string) (*etree.Element, bool, error) {
 	if c := r.spec.coll; c != nil {
 		doc, err := r.client.Get(ctx, c.listURL)
@@ -354,6 +354,9 @@ func (r *docResource) fetch(ctx context.Context, key string) (*etree.Element, bo
 		return nil, false, nil
 	}
 	doc, err := r.client.Get(ctx, r.spec.url(key))
+	if r.spec.keyName != "" && isapi.IsInvalidOperation(err) {
+		return nil, false, nil // the channel is gone, e.g. after "restore defaults"
+	}
 	if err != nil {
 		return nil, false, err
 	}

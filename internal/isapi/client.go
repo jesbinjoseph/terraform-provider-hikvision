@@ -77,8 +77,9 @@ type ResponseStatus struct {
 
 // ISAPI statusCode values (ISAPI core protocol spec).
 const (
-	StatusOK             = 1
-	StatusRebootRequired = 7
+	StatusOK               = 1
+	StatusInvalidOperation = 4
+	StatusRebootRequired   = 7
 )
 
 // Error is a failed request.
@@ -105,6 +106,12 @@ func (e *Error) Error() string {
 func IsNotActivated(err error) bool {
 	var e *Error
 	return errors.As(err, &e) && e.NotActivated
+}
+
+// IsInvalidOperation reports ISAPI status 4 (notSupport, invalidOperation, ...); for a channel's document it means the channel is not on the device.
+func IsInvalidOperation(err error) bool {
+	var e *Error
+	return errors.As(err, &e) && e.Status != nil && e.Status.StatusCode == StatusInvalidOperation
 }
 
 // ErrAuth is returned for every request after the device rejected the login.
